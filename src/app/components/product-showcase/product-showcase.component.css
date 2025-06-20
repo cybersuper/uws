@@ -1,0 +1,33 @@
+/* Custom CSS to hide scrollbar while keeping scrolling functionality */
+.hide-scrollbar {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+  
+  /* No specific styles for .scroll-fade-wrapper or its pseudo-elements anymore */
+  /* The fade effects are removed as per your request */
+  
+  /* Styling for the simple arrows (text characters), no blur animation */
+  .simple-arrow {
+    background: none; /* Ensure no background */
+    border: none; /* Ensure no border */
+    padding: 0; /* Remove any default button padding */
+    cursor: pointer; /* Keep cursor pointer for clickability */
+    color: black; /* Sets the arrow character color to black */
+    transition: opacity 0.2s ease-in-out; /* Smooth transition for hover/focus effects */
+  
+    /* Removed all blur animations and related filter properties */
+  }
+  
+  .simple-arrow:hover {
+    opacity: 0.7; /* Slight fade on hover for interaction feedback */
+  }
+  
+  .simple-arrow:focus {
+    outline: none; /* Remove default focus outline */
+    opacity: 0.8; /* Subtle opacity change on focus */
+  }

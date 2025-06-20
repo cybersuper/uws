@@ -1,0 +1,161 @@
+<div *ngIf="product" class="container mx-auto px-4 py-8 bg-white shadow-lg rounded-lg my-8">
+
+  <nav class="text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
+    <ol class="list-none p-0 inline-flex">
+      <li class="flex items-center">
+        <a [routerLink]="['/']" class="text-blue-600 hover:text-blue-800">Home</a>
+        <span class="mx-2">/</span>
+      </li>
+      <li class="flex items-center">
+        <a [routerLink]="['/shop']" class="text-blue-600 hover:text-blue-800">Shop</a>
+        <span class="mx-2">/</span>
+      </li>
+      <li class="flex items-center">
+        <a [routerLink]="['/category', product.category]" class="text-blue-600 hover:text-blue-800">{{ product.category }}</a>
+        <span class="mx-2">/</span>
+      </li>
+      <li class="flex items-center text-gray-800" aria-current="page">
+        {{ product.name }}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+    <div class="flex flex-col items-center">
+      <div class="w-full max-w-lg bg-gray-100 rounded-lg overflow-hidden relative shadow-md">
+        <img [src]="product.mainImage || product.image" [alt]="product.name" class="w-full h-auto object-contain">
+      </div>
+      <div *ngIf="product.thumbnailImages && product.thumbnailImages.length > 1"
+           class="flex space-x-3 mt-4 overflow-x-auto hide-scrollbar">
+        <img *ngFor="let thumb of product.thumbnailImages"
+             [src]="thumb"
+             [alt]="product.name + ' thumbnail'"
+             class="w-20 h-20 object-cover rounded-md cursor-pointer border-2 border-transparent hover:border-blue-500 transition-colors duration-200"
+             (click)="product.mainImage = thumb">
+      </div>
+    </div>
+
+    <div class="lg:pl-8">
+      <h1 class="text-3xl font-extrabold text-gray-900 mb-2">{{ product.name }}</h1>
+      <div *ngIf="product.rating" class="flex items-center text-yellow-500 mb-4">
+        <ng-container *ngFor="let star of [1,2,3,4,5]">
+          <svg [class.text-yellow-500]="product.rating >= star"
+               [class.text-gray-300]="product.rating < star"
+               class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.785.57-1.84-.197-1.54-1.118l1.07-3.292c.3-.921-.06-.69-.95-.69H9.049z"></path>
+          </svg>
+        </ng-container>
+        <span class="ml-2 text-gray-600 text-sm">({{ product.reviewCount || 0 }} Reviews)</span>
+      </div>
+
+      <p *ngIf="product.discount" class="text-sm font-semibold text-red-600 mb-1">{{ product.discount }}</p>
+      <div class="flex items-baseline space-x-2 mb-4">
+        <p class="text-4xl font-bold text-gray-900">{{ product.price }}</p>
+        <p *ngIf="product.originalPrice" class="text-lg text-gray-500 line-through">{{ product.originalPrice }}</p>
+      </div>
+
+      <p class="text-gray-700 leading-relaxed mb-6">{{ product.description }}</p>
+
+      <div *ngIf="product.colors && product.colors.length > 0" class="mb-6">
+        <label class="block text-gray-800 text-sm font-semibold mb-2">Color:</label>
+        <div class="flex space-x-3">
+          <div *ngFor="let color of product.colors"
+               [ngClass]="{'border-blue-500 ring-2 ring-blue-500': selectedColor === color.name, 'border-gray-300': selectedColor !== color.name}"
+               class="w-8 h-8 rounded-full border-2 cursor-pointer flex items-center justify-center transition-all duration-200"
+               [style.backgroundColor]="color.hex"
+               (click)="selectColor(color.name)"
+               [title]="color.name">
+            <svg *ngIf="selectedColor === color.name" class="w-5 h-5 text-white stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="product.availableSizes && product.availableSizes.length > 0" class="mb-6">
+        <label class="block text-gray-800 text-sm font-semibold mb-2">Size:</label>
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let size of product.availableSizes"
+                  (click)="selectSize(size)"
+                  [ngClass]="{'bg-black text-white': selectedSize === size, 'bg-gray-200 text-gray-700 hover:bg-gray-300': selectedSize !== size}"
+                  class="px-4 py-2 rounded-md font-medium text-sm transition-colors duration-200">
+            {{ size }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-gray-800 text-sm font-semibold mb-2">Quantity:</label>
+        <div class="flex items-center space-x-2">
+          <button (click)="updateQuantity(-1)" [disabled]="selectedQuantity <= 1"
+                  class="px-3 py-1 border border-gray-300 rounded-md bg-gray-100 hover:bg-gray-200 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            -
+          </button>
+          <span class="text-lg font-semibold text-gray-900 w-8 text-center">{{ selectedQuantity }}</span>
+          <button (click)="updateQuantity(1)"
+                  class="px-3 py-1 border border-gray-300 rounded-md bg-gray-100 hover:bg-gray-200 transition-colors duration-200">
+            +
+          </button>
+        </div>
+      </div>
+
+      <div class="flex space-x-4 mb-8">
+        <button (click)="addToCart()"
+                class="flex-1 px-6 py-3 bg-black text-white rounded-md text-lg font-semibold hover:bg-gray-800 transition-colors duration-300 shadow-md">
+          Add to Cart
+        </button>
+        <button (click)="buyNow()"
+                class="flex-1 px-6 py-3 border border-black text-black rounded-md text-lg font-semibold hover:bg-gray-100 transition-colors duration-300 shadow-md">
+          Buy Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-gray-100 rounded-lg shadow-md mb-8">
+    <div class="flex border-b border-gray-300">
+      <button (click)="setTab('description')"
+              [ngClass]="{'bg-white border-t-2 border-black text-gray-900 font-bold': activeTab === 'description', 'text-gray-600': activeTab !== 'description'}"
+              class="flex-1 py-4 text-center text-lg rounded-tl-lg hover:text-gray-900 transition-colors duration-200 focus:outline-none">
+        Description
+      </button>
+      <button (click)="setTab('reviews')"
+              [ngClass]="{'bg-white border-t-2 border-black text-gray-900 font-bold': activeTab === 'reviews', 'text-gray-600': activeTab !== 'reviews'}"
+              class="flex-1 py-4 text-center text-lg hover:text-gray-900 transition-colors duration-200 focus:outline-none">
+        Reviews
+      </button>
+      <button (click)="setTab('faqs')"
+              [ngClass]="{'bg-white border-t-2 border-black text-gray-900 font-bold': activeTab === 'faqs', 'text-gray-600': activeTab !== 'faqs'}"
+              class="flex-1 py-4 text-center text-lg rounded-tr-lg hover:text-gray-900 transition-colors duration-200 focus:outline-none">
+        FAQs
+      </button>
+    </div>
+
+    <div class="p-6 bg-gray-50 rounded-b-lg">
+      <div *ngIf="activeTab === 'description'">
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Product Details</h3>
+        <p class="text-gray-700 leading-relaxed">{{ product.longDescription || product.description }}</p>
+        <p *ngIf="product.materials" class="text-gray-700 leading-relaxed mt-3">**Materials:** {{ product.materials }}</p>
+      </div>
+      <div *ngIf="activeTab === 'reviews'">
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Customer Reviews ({{ product.reviewCount }})</h3>
+        <p class="text-gray-700">Implement review listing here. For now, it's a placeholder.</p>
+        </div>
+      <div *ngIf="activeTab === 'faqs'">
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Frequently Asked Questions</h3>
+        <p class="text-gray-700">Implement FAQs here. For now, it's a placeholder.</p>
+      </div>
+    </div>
+  </div>
+
+  <app-product-showcase *ngIf="relatedProducts.length > 0"
+                        title="YOU MIGHT ALSO LIKE"
+                        [products]="relatedProducts">
+  </app-product-showcase>
+
+</div>
+
+<div *ngIf="!product" class="container mx-auto px-4 py-8 text-center text-gray-600">
+  <p class="text-xl font-semibold">Product not found.</p>
+  <p class="mt-2">Please go back to the <a [routerLink]="['/']" class="text-blue-600 hover:underline">home page</a>.</p>
+</div>

@@ -1,0 +1,61 @@
+<div class="relative">
+  <div class="flex justify-between items-center mb-12">
+    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+      OUR HAPPY CUSTOMERS
+    </h2>
+    <div class="flex space-x-4">
+      <button
+        (click)="scrollLeft()"
+        [class.opacity-0]="!showLeftArrow"
+        [class.pointer-events-none]="!showLeftArrow"
+        class="bg-black text-white p-3 rounded-full shadow-lg transition-opacity duration-300
+               w-10 h-10 flex items-center justify-center text-xl cursor-pointer"
+        aria-label="Scroll testimonials left"
+      >
+        &larr;
+      </button>
+      <button
+        (click)="scrollRight()"
+        [class.opacity-0]="!showRightArrow"
+        [class.pointer-events-none]="!showRightArrow"
+        class="bg-black text-white p-3 rounded-full shadow-lg transition-opacity duration-300
+               w-10 h-10 flex items-center justify-center text-xl cursor-pointer"
+        aria-label="Scroll testimonials right"
+      >
+        &rarr;
+      </button>
+    </div>
+  </div>
+
+  <div #scrollContainer
+       (scroll)="onScroll()"
+       class="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-4 -mx-2">
+    <div
+      *ngFor="let testimonial of testimonials"
+      class="flex-none w-80 sm:w-96 mr-6 p-6 bg-white border border-gray-200 rounded-lg shadow-sm
+             snap-center transform transition-transform duration-300 mx-2"
+    >
+      <div class="flex items-center mb-4">
+        <ng-container *ngFor="let star of [1, 2, 3, 4, 5]">
+          <svg
+            [class.text-yellow-400]="testimonial.rating >= star"
+            [class.text-gray-300]="testimonial.rating < star"
+            class="w-5 h-5"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.785.57-1.84-.197-1.54-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z"></path>
+          </svg>
+        </ng-container>
+        <span class="ml-2 text-sm text-gray-500">{{ testimonial.rating | number:'1.1-1' }}/5</span>
+      </div>
+      <p class="text-gray-700 text-base mb-4 italic">{{ testimonial.review }}</p> <div class="flex items-center">
+        <span class="font-semibold text-gray-900">{{ testimonial.name }}</span>
+        <svg *ngIf="testimonial.verified" class="w-5 h-5 text-green-500 ml-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>

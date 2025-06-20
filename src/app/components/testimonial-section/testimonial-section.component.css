@@ -1,0 +1,12 @@
+/* src/app/components/testimonial-section/testimonial-section.component.css */
+/* Custom CSS to hide scrollbar while keeping scrolling functionality */
+.hide-scrollbar {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+  
+  /* No other custom CSS needed if using Tailwind effectively */

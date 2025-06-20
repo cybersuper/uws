@@ -1,0 +1,36 @@
+<div class="p-6 rounded-lg bg-white shadow-lg">
+  <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 text-center mb-8">
+    {{ title }}
+  </h2>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <div *ngFor="let product of products"
+         class="bg-white rounded-lg overflow-hidden shadow-md group transform transition-transform duration-300 hover:scale-105">
+      <a [routerLink]="['/product', product.id]" class="block">
+        <div class="relative pt-[100%]"> <img src="/acc.jpg" [alt]="product.name"
+               class="absolute inset-0 w-full h-full object-cover">
+        </div>
+        <div class="p-4">
+          <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ product.name }}</h3>
+          <div *ngIf="product.rating" class="flex items-center text-sm text-yellow-500 mb-2">
+            <span *ngFor="let star of [1,2,3,4,5]" class="mr-0.5">
+              <i class="fas fa-star" [class.text-gray-300]="product.rating < star"></i>
+            </span>
+            <span class="ml-1 text-gray-600">{{ product.rating }}/5</span>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <p class="text-xl font-bold text-gray-900">{{ product.price }}</p>
+            <p *ngIf="product.originalPrice" class="text-sm text-gray-500 line-through">{{ product.originalPrice }}</p>
+            <p *ngIf="product.discount" class="text-sm text-red-600 font-semibold">{{ product.discount }}</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="text-center mt-10">
+    <button class="bg-black text-white px-8 py-3 rounded-full hover:bg-gray-800 transition-colors duration-200">
+      View All
+    </button>
+  </div>
+</div>
