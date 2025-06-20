@@ -2,8 +2,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators'; // Import map operator
-import { CartItem } from '../interfaces/cart-item';
-import { Product } from '../interfaces/product';
+import { CartItem } from '../interfaces/cart-item'; // Make sure this path is correct
+import { Product } from '../interfaces/product';   // Make sure this path is correct
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +24,13 @@ export class CartService {
   }
 
   /**
+   * Generates a unique ID for a cart item based on product ID, color, and size.
+   */
+  private generateCartItemId(productId: number, selectedColor?: string, selectedSize?: string): string {
+    return `${productId}-${selectedColor || 'none'}-${selectedSize || 'none'}`;
+  }
+
+  /**
    * Adds a product to the cart or updates its quantity if it already exists.
    * @param product The product to add.
    * @param quantity The quantity to add. Defaults to 1.
@@ -32,27 +39,23 @@ export class CartService {
    */
   addToCart(product: Product, quantity: number = 1, selectedColor?: string, selectedSize?: string): void {
     const currentItems = this.cartItemsSubject.value;
-    const existingItemIndex = currentItems.findIndex(item =>
-      item.id === product.id &&
-      item.selectedColor === selectedColor &&
-      item.selectedSize === selectedSize
-    );
+    const itemToAddId = this.generateCartItemId(product.id, selectedColor, selectedSize);
+
+    const existingItemIndex = currentItems.findIndex(item => item.cartItemId === itemToAddId);
 
     if (existingItemIndex > -1) {
-      // Update quantity of existing item
+      // Item exists, update quantity
       const updatedItems = [...currentItems];
       updatedItems[existingItemIndex].quantity += quantity;
       this.cartItemsSubject.next(updatedItems);
     } else {
-      // Add new item
+      // Item does not exist, add new item
       const newItem: CartItem = {
-        id: product.id,
-        name: product.name,
-        image: product.image,
-        price: product.price,
-        quantity: quantity,
-        selectedColor: selectedColor,
-        selectedSize: selectedSize
+        ...product, // Spread all properties from Product
+        cartItemId: itemToAddId,
+        quantity,
+        selectedColor,
+        selectedSize
       };
       this.cartItemsSubject.next([...currentItems, newItem]);
     }
@@ -60,48 +63,35 @@ export class CartService {
   }
 
   /**
-   * Updates the quantity of a specific item in the cart.
-   * If newQuantity is 0 or less, the item is removed.
-   * @param itemId The ID of the item to update.
-   * @param newQuantity The new quantity.
+   * Removes an item from the cart based on its unique cartItemId.
    */
-  updateItemQuantity(itemId: number, newQuantity: number): void {
-    if (newQuantity <= 0) {
-      this.removeFromCart(itemId);
+  removeFromCart(cartItemId: string): void {
+    const updatedItems = this.cartItemsSubject.value.filter(item => item.cartItemId !== cartItemId);
+    this.cartItemsSubject.next(updatedItems);
+    this.saveCart();
+  }
+
+  /**
+   * Updates the quantity of a specific cart item.
+   * If quantity is 0 or less, the item is removed.
+   */
+  updateCartItemQuantity(cartItemId: string, quantity: number): void {
+    if (quantity <= 0) {
+      this.removeFromCart(cartItemId);
       return;
     }
 
-    const currentItems = this.cartItemsSubject.value;
-    const updatedItems = currentItems.map(item =>
-      item.id === itemId ? { ...item, quantity: newQuantity } : item
+    const updatedItems = this.cartItemsSubject.value.map(item =>
+      item.cartItemId === cartItemId ? { ...item, quantity: quantity } : item
     );
     this.cartItemsSubject.next(updatedItems);
     this.saveCart();
   }
 
   /**
-   * Removes an item from the cart.
-   * @param itemId The ID of the item to remove.
+   * Calculates the total quantity of all items in the cart.
    */
-  removeFromCart(itemId: number): void {
-    const currentItems = this.cartItemsSubject.value;
-    const updatedItems = currentItems.filter(item => item.id !== itemId);
-    this.cartItemsSubject.next(updatedItems);
-    this.saveCart();
-  }
-
-  /**
-   * Clears all items from the cart.
-   */
-  clearCart(): void {
-    this.cartItemsSubject.next([]);
-    this.saveCart();
-  }
-
-  /**
-   * Calculates the total number of items (sum of quantities) in the cart.
-   */
-  getCartItemCount(): Observable<number> {
+  getCartQuantity(): Observable<number> {
     return this.cartItems$.pipe(
       map(items => items.reduce((total, item) => total + item.quantity, 0))
     );
@@ -115,11 +105,19 @@ export class CartService {
     return this.cartItems$.pipe(
       map(items => {
         return items.reduce((total, item) => {
-          // Safely parse price string, removing currency symbols if present
-          const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
-          return total + (price * item.quantity);
+          // Safely parse price string, removing non-numeric characters except decimal and sign
+          const price = parseFloat(item.price.replace(/[^\\d.-]/g, ''));
+          return total + (isNaN(price) ? 0 : (price * item.quantity)); // Handle NaN from parseFloat
         }, 0);
       })
     );
+  }
+
+  /**
+   * Clears all items from the cart.
+   */
+  clearCart(): void {
+    this.cartItemsSubject.next([]);
+    this.saveCart();
   }
 }

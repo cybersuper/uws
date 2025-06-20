@@ -18,11 +18,11 @@ import { Observable, Subscription } from 'rxjs';
 export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen: boolean = false;
   isDropdownOpen: boolean = false;
-  cartItemCount$: Observable<number>; // Use Observable for cart count
+  getCartQuantity$: Observable<number>; // Use Observable for cart count
   private cartSubscription: Subscription | undefined;
 
   constructor(private cartService: CartService) { // Inject CartService
-    this.cartItemCount$ = this.cartService.getCartItemCount();
+    this.getCartQuantity$ = this.cartService.getCartQuantity();
   }
 
   ngOnInit(): void {

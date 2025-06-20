@@ -114,7 +114,7 @@
             ></path>
           </svg>
           <span
-            *ngIf="cartItemCount$ | async as count"
+            *ngIf="getCartQuantity$ | async as count"
             [class.hidden]="count === 0"
             class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center"
           >
@@ -156,7 +156,7 @@
         <a [routerLink]="['/contact']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('Contact')">Contact</a>
         <a [routerLink]="['/login']" (click)="onNavLinkClick('Login'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Login</a>
         <a [routerLink]="['/signup']" (click)="onNavLinkClick('Sign Up'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Sign Up</a>
-        <a [routerLink]="['/cart']" (click)="onNavLinkClick('Cart'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Cart ({{ cartItemCount$ | async }})</a>
+        <a [routerLink]="['/cart']" (click)="onNavLinkClick('Cart'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Cart ({{ getCartQuantity$ | async }})</a>
       </nav>
     </div>
   </div>

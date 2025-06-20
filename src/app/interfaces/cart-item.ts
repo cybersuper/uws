@@ -1,10 +1,10 @@
 // src/app/interfaces/cart-item.ts
-export interface CartItem {
-  id: number;
-  name: string;
-  price: string; // Consider changing to number if you only store numerical prices
+import { Product } from './product';
+
+// Extend Product to inherit its properties, then add cart-specific properties
+export interface CartItem extends Product {
+  cartItemId: string; // A unique ID for this specific cart entry (e.g., product ID + selected color + selected size)
   quantity: number;
-  image: string; // URL to product image
-  selectedColor?: string;
-  selectedSize?: string;
+  selectedColor?: string; // Store selected color if applicable
+  selectedSize?: string;  // Store selected size if applicable
 }
