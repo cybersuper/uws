@@ -1,11 +1,12 @@
 // src/app/interfaces/user.ts
-
 export interface UserDTO {
-    firstName: string;
-    lastName: string;
-    email: string;
-    password?: string;
-    role: string;
-    address?: string | null;
-    phoneNumber?: string | null;
-  }
+  id?: number;
+  email: string;
+  password?: string; // Add this field to match your backend UserDTO.java
+  firstName: string;
+  lastName: string;
+  address?: string;
+  phoneNumber?: string;
+  role: string;
+  cart?: number;
+}

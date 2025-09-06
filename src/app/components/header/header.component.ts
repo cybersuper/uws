@@ -1,9 +1,11 @@
 // src/app/components/header/header.component.ts
-import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { CartService } from '../../services/cart.service'; // Import the CartService
 import { Observable, Subscription } from 'rxjs';
+import { CartService } from '../../services/cart.service';
+import { AuthService } from '../../services/auth.service';
+import { UserDTO } from '../../interfaces/user';
 
 @Component({
   selector: 'app-header',
@@ -18,20 +20,25 @@ import { Observable, Subscription } from 'rxjs';
 export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen: boolean = false;
   isDropdownOpen: boolean = false;
-  getCartQuantity$: Observable<number>; // Use Observable for cart count
+  getCartQuantity$: Observable<number>;
   private cartSubscription: Subscription | undefined;
 
-  constructor(private cartService: CartService) { // Inject CartService
+  // No need to declare and assign in ngOnInit, they are public properties of the service
+  isAuthenticated$!: Observable<boolean>;
+  currentUser$!: Observable<UserDTO | null>;
+
+  constructor(
+    private cartService: CartService,
+    private authService: AuthService
+  ) {
     this.getCartQuantity$ = this.cartService.getCartQuantity();
+    // Assign the public observables from the service directly in the constructor
+    this.isAuthenticated$ = this.authService.isAuthenticated$;
+    this.currentUser$ = this.authService.currentUser$;
   }
 
   ngOnInit(): void {
-    // You might want to subscribe here if you need to react to changes,
-    // but using async pipe in HTML is often sufficient.
-    // Example for logging:
-    // this.cartSubscription = this.cartItemCount$.subscribe(count => {
-    //   console.log('Header cart item count:', count);
-    // });
+    // No need for redundant assignments here
   }
 
   ngOnDestroy(): void {
@@ -46,14 +53,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onNavLinkClick(linkName: string): void {
     console.log(`${linkName} clicked`);
-    // Implement actual navigation logic or close mobile menu
-    this.isMobileMenuOpen = false; // Close mobile menu on link click
+    this.isMobileMenuOpen = false;
   }
 
   onSearch(event: Event): void {
     const searchTerm = (event.target as HTMLInputElement).value;
     console.log('Search term:', searchTerm);
-    // Implement search logic here
   }
 
   toggleDropdown(event: Event): void {
@@ -61,12 +66,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isDropdownOpen = !this.isDropdownOpen;
   }
 
+  logout(): void {
+    this.authService.logout();
+    this.isDropdownOpen = false;
+  }
+
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
-    const targetElement = event.target as HTMLElement;
-    // Check if the click was outside the dropdown button and the dropdown content
-    if (!targetElement.closest('.user-profile-dropdown')) {
-      this.isDropdownOpen = false;
-    }
+    // You can handle this to close the dropdown if a click occurs outside of it
   }
 }

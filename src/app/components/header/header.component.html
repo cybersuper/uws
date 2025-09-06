@@ -2,162 +2,96 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
     <div class="flex justify-between items-center">
       <div class="flex items-center">
-        <a [routerLink]="['/']" class="text-2xl font-bold text-gray-900 hover:text-gray-700 transition-colors duration-200">
+        <a [routerLink]="['/']"
+          class="text-2xl font-bold text-gray-900 hover:text-gray-700 transition-colors duration-200">
           YOUR LOGO
         </a>
       </div>
 
       <nav class="hidden md:flex flex-grow justify-center space-x-8">
-        <a [routerLink]="['/']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('Home')">
+        <a [routerLink]="['/']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('Home')">
           Home
         </a>
-        <a [routerLink]="['/shop']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('Shop')">
+        <a [routerLink]="['/shop']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('Shop')">
           Shop
         </a>
-        <a [routerLink]="['/new-arrivals']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('New Arrivals')">
+        <a [routerLink]="['/new-arrivals']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('New Arrivals')">
           New Arrivals
         </a>
-        <a [routerLink]="['/categories']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('Categories')">
+        <a [routerLink]="['/categories']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('Categories')">
           Categories
         </a>
-        <a [routerLink]="['/about']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('About')">
+        <a [routerLink]="['/about']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('About')">
           About
         </a>
-        <a [routerLink]="['/contact']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium" (click)="onNavLinkClick('Contact')">
+        <a [routerLink]="['/contact']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium"
+          (click)="onNavLinkClick('Contact')">
           Contact
         </a>
       </nav>
 
-      <div class="flex items-center space-x-6">
-        <div class="relative hidden sm:block">
-          <input
-            type="text"
-            placeholder="Search..."
-            class="pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-transparent text-gray-700 text-sm w-48"
-            (input)="onSearch($event)"
-          />
-          <svg
-            class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            ></path>
-          </svg>
-        </div>
+      <div class="flex items-center space-x-4">
+        <ng-container *ngIf="isAuthenticated$ | async; else guestLinks">
+          <div class="relative">
+            <button (click)="toggleDropdown($event)"
+              class="flex items-center space-x-2 text-gray-600 hover:text-gray-900 focus:outline-none">
+              <span class="text-lg font-medium">{{
+                (currentUser$ | async)?.firstName
+                }}</span>
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </button>
 
-        <div class="relative user-profile-dropdown">
-          <button (click)="toggleDropdown($event)"
-                  class="text-gray-600 hover:text-gray-900 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black rounded-full"
-                  aria-label="User profile menu">
-            <svg
-              class="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              ></path>
-            </svg>
-            <span class="sr-only">Profile</span>
-          </button>
-
-          <div *ngIf="isDropdownOpen"
-               class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20">
-            <a [routerLink]="['/login']" (click)="isDropdownOpen = false"
-               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-              Login
-            </a>
-            <a [routerLink]="['/signup']" (click)="isDropdownOpen = false"
-               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-              Sign Up
-            </a>
-            <a [routerLink]="['/orders']" (click)="isDropdownOpen = false"
-               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 border-t border-gray-100 mt-1 pt-2">
-              My Orders
-            </a>
-            <a [routerLink]="['/settings']" (click)="isDropdownOpen = false"
-               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-              Settings
-            </a>
-            <a [routerLink]="['/logout']" (click)="isDropdownOpen = false"
-               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-              Logout
-            </a>
+            <div *ngIf="isDropdownOpen"
+              class="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 z-10">
+              <a [routerLink]="['/profile']" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+              <a (click)="logout()"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">Logout</a>
+            </div>
           </div>
-        </div>
+        </ng-container>
 
-        <a [routerLink]="['/cart']" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 relative">
-          <svg
-            class="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-            ></path>
-          </svg>
-          <span
-            *ngIf="getCartQuantity$ | async as count"
-            [class.hidden]="count === 0"
-            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center"
-          >
-            {{ count }}
+        <ng-template #guestLinks>
+          <a [routerLink]="['/login']"
+            class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium">
+            Login
+          </a>
+          <a [routerLink]="['/signup']"
+            class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium">
+            Sign Up
+          </a>
+        </ng-template>
+
+        <a [routerLink]="['/cart']"
+          class="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-lg font-medium relative">
+          🛒
+          <span *ngIf="getCartQuantity$ | async as cartQuantity; else zeroCart"
+            class="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+            {{ cartQuantity }}
           </span>
-          <span class="sr-only">Shopping Cart</span>
         </a>
-
-        <button
-          class="md:hidden text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
-          aria-label="Open mobile menu"
-          (click)="toggleMobileMenu()"
-        >
-          <svg
-            class="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 6h16M4 12h16m-7 6h7"
-            ></path>
-          </svg>
-        </button>
       </div>
-    </div>
-
-    <div *ngIf="isMobileMenuOpen" class="md:hidden mt-4 border-t border-gray-200 pt-4">
-      <nav class="flex flex-col space-y-2">
-        <a [routerLink]="['/']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('Home')">Home</a>
-        <a [routerLink]="['/shop']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('Shop')">Shop</a>
-        <a [routerLink]="['/new-arrivals']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('New Arrivals')">New Arrivals</a>
-        <a [routerLink]="['/categories']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('Categories')">Categories</a>
-        <a [routerLink]="['/about']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('About')">About</a>
-        <a [routerLink]="['/contact']" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md" (click)="onNavLinkClick('Contact')">Contact</a>
-        <a [routerLink]="['/login']" (click)="onNavLinkClick('Login'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Login</a>
-        <a [routerLink]="['/signup']" (click)="onNavLinkClick('Sign Up'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Sign Up</a>
-        <a [routerLink]="['/cart']" (click)="onNavLinkClick('Cart'); isMobileMenuOpen = false" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-md">Cart ({{ getCartQuantity$ | async }})</a>
-      </nav>
     </div>
   </div>
 </header>
+
+<ng-template #zeroCart>
+  <span
+    class="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+    0
+  </span>
+</ng-template>

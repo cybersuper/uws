@@ -1,5 +1,4 @@
 // src/app/components/signup/signup.component.ts
-
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -30,7 +29,7 @@ export class SignupComponent implements OnInit {
     }, { validators: this.passwordMatchValidator });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   passwordMatchValidator(form: FormGroup) {
     return form.get('password')?.value === form.get('confirmPassword')?.value
@@ -39,29 +38,27 @@ export class SignupComponent implements OnInit {
 
   onSubmit(): void {
     if (this.signupForm.valid) {
-      const nameParts = this.signupForm.value.name.trim().split(' ');
-      const firstName = nameParts.shift() || '';
-      const lastName = nameParts.join(' ') || '';
+      // Split the single name field into firstName and lastName
+      const fullName = this.signupForm.value.name.split(' ');
+      const firstName = fullName[0];
+      const lastName = fullName.slice(1).join(' ');
 
       const userData: UserDTO = {
         firstName: firstName,
         lastName: lastName,
         email: this.signupForm.value.email,
         password: this.signupForm.value.password,
-        role: 'USER',
-        address: null,
-        phoneNumber: null
+        address: '',
+        phoneNumber: '',
+        role: 'USER'
       };
-      
       this.authService.register(userData).subscribe({
         next: (response) => {
-          // The response is now a plain text string
           console.log('Signup successful', response);
           alert('Registration successful: ' + response);
           this.router.navigate(['/login']);
         },
         error: (error) => {
-          // This block will now only be triggered by actual errors (e.g., 400 Bad Request)
           console.error('Signup failed', error);
           if (error.status === 400 && error.error) {
             alert('Registration failed: ' + error.error);
