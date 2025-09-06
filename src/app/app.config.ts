@@ -1,11 +1,14 @@
 // src/app/app.config.ts
-import { ApplicationConfig } from '@angular/core';
-import { provideRouter } from '@angular/router'; // Ensure this is imported
 
-import { routes } from './app.routes'; // Ensure your routes are imported
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http'; // <-- Add this import
+
+import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes) // Ensure this line is present
+    provideRouter(routes),
+    provideHttpClient() // <-- Add this line
   ]
 };
