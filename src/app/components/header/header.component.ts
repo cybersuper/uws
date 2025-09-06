@@ -1,4 +1,3 @@
-// src/app/components/header/header.component.ts
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -68,11 +67,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authService.logout();
-    this.isDropdownOpen = false;
   }
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
-    // You can handle this to close the dropdown if a click occurs outside of it
+    if (!event.target) {
+      return;
+    }
+    const targetElement = event.target as HTMLElement;
+    // Check if the click is outside the dropdown and the dropdown toggle button
+    const isClickOutside = !targetElement.closest('.relative.inline-block.text-left');
+    if (isClickOutside) {
+      this.isDropdownOpen = false;
+    }
   }
 }
